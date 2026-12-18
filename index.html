@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ระบบเข้า-ออกห้องสมุด</title>
+<meta name="claude:search" content="เว็บระบบเข้า-ออกห้องสมุดสำหรับผู้ใช้บริการและบรรณารักษ์ สแกนบัตรสมาชิก สแกนใบหน้า ลงทะเบียนและลบข้อมูลใบหน้า ดูบันทึกการเข้า-ออก เก็บข้อมูล 3 ชุด: สมาชิก ใบหน้า บันทึกเข้า-ออก">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f5f1;--card:#fff;--tx:#1d1d1b;--mu:#6b6a63;--ac:#1f6f5c;--bd:#dedcd3;--er:#b3261e}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171815;--card:#222320;--tx:#ecebe5;--mu:#9a998f;--ac:#4fb59c;--bd:#3a3b36;--er:#f2766e}}
+:root[data-theme="dark"]{--bg:#171815;--card:#222320;--tx:#ecebe5;--mu:#9a998f;--ac:#4fb59c;--bd:#3a3b36;--er:#f2766e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:"Noto Sans Thai",system-ui,sans-serif;line-height:1.5}
+main{max-width:860px;margin:0 auto;padding:16px}
+h1{font-size:1.3rem;margin:4px 0 12px}h2{font-size:1rem;margin:0 0 10px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+nav button{flex:1;min-width:110px}
+button,input,select{font:inherit;color:inherit}
+button{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px 12px;cursor:pointer}
+button.on,button.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+button.del{color:var(--er)}
+input,select{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px;width:100%}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.row>button{flex:0 0 auto}
+.msg{margin-top:10px;padding:10px;border-radius:8px;background:var(--bg);border:1px solid var(--bd)}
+.ok{border-color:var(--ac)}.no{border-color:var(--er);color:var(--er)}
+.tbl{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--bd);white-space:nowrap}
+small,.mu{color:var(--mu)}label{display:block;font-size:.85rem;color:var(--mu);margin:8px 0 3px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>📚 ระบบเข้า-ออกห้องสมุด</h1>
+<small id="st">กำลังเชื่อมต่อ Supabase…</small>
+<nav id="nav" style="margin-top:10px">
+<button data-t="u" class="on">ผู้ใช้บริการ</button>
+<button data-t="l">บรรณารักษ์</button>
+</nav>
+
+<section id="u">
+ <div class="card"><h2>1) สแกนบัตรเข้า-ออก</h2>
+  <div class="row"><input id="cid" placeholder="รหัสสมาชิก / ยิงบาร์โค้ดบัตร"><button class="pri" id="bcard">สแกนบัตร</button></div>
+  <div id="m1" class="msg hide"></div></div>
+ <div class="card"><h2>2) สแกนใบหน้า</h2>
+  <input type="file" id="f2" accept="image/*" capture="user">
+  <div id="m2" class="msg hide"></div></div>
+ <div class="card"><h2>3) ลงทะเบียนใบหน้า</h2>
+  <label>รหัสสมาชิก</label><input id="rid" placeholder="เช่น M001">
+  <label>ภาพใบหน้า</label><input type="file" id="f3" accept="image/*" capture="user">
+  <label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="cons" style="width:auto">ยินยอมให้เก็บข้อมูลใบหน้าเพื่อใช้เข้า-ออกห้องสมุด</label>
+  <button class="pri" id="breg" style="margin-top:8px">ลงทะเบียน</button>
+  <div id="m3" class="msg hide"></div></div>
+</section>
+
+<section id="l" class="hide">
+ <div class="card"><h2>4) ดูบันทึกการเข้า-ออก</h2>
+  <div class="row"><input id="fq" placeholder="ค้นหาชื่อ / รหัส"><input id="fd" type="date"><button id="bx">ส่งออก CSV</button></div>
+  <div class="tbl"><table><thead><tr><th>เวลา</th><th>รหัส</th><th>ชื่อ</th><th>ประเภท</th><th>วิธี</th></tr></thead><tbody id="tl"></tbody></table></div></div>
+ <div class="card"><h2>จัดการสมาชิก (D1) และ 5) ลบข้อมูลใบหน้า (D2)</h2>
+  <div class="row"><input id="nid" placeholder="รหัส"><input id="nname" placeholder="ชื่อ-สกุล"><button class="pri" id="badd">เพิ่มสมาชิก</button></div>
+  <div class="tbl"><table><thead><tr><th>รหัส</th><th>ชื่อ</th><th>ใบหน้า</th><th></th></tr></thead><tbody id="tm"></tbody></table></div></div>
+</section>
+<p class="mu"><small>หมายเหตุ: การจับคู่ใบหน้าในเดโมนี้เป็นแบบง่าย (เปรียบเทียบเวกเตอร์ภาพ 16×16) เพื่อสาธิตการไหลของข้อมูล ระบบจริงควรใช้โมเดลจดจำใบหน้า</small></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const S={members:{},faces:{},logs:[]};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function say(id,t,ok){const e=$(id);e.className='msg '+(ok?'ok':'no');e.textContent=t}
+const SUPABASE_URL='https://ygljwvngagczoqyoydtt.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_zmt60SI6fgiauS2c00sffw_l95cVhmo';
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const chk=r=>{if(r.error)throw r.error;return r.data};
+async function load(){
+ const [m,f,l]=await Promise.all([sb.from('members').select('*'),sb.from('faces').select('*'),sb.from('access_logs').select('*').order('logged_at',{ascending:false}).limit(500)]);
+ S.members={};chk(m).forEach(r=>S.members[r.member_id]={id:r.member_id,name:r.name});
+ S.faces={};chk(f).forEach(r=>S.faces[r.member_id]={id:r.member_id,vec:r.embedding});
+ S.logs=chk(l).map(r=>({id:r.log_id,memberId:r.member_id,name:(S.members[r.member_id]||{}).name||'',type:r.type,method:r.method,ts:new Date(r.logged_at).getTime()}));
+ render();
+}
+async function put(c,id,d){
+ if(c==='members')chk(await sb.from('members').upsert({member_id:id,name:d.name}));
+ else if(c==='faces')chk(await sb.from('faces').upsert({member_id:id,embedding:d.vec}));
+ else chk(await sb.from('access_logs').insert({member_id:d.memberId,type:d.type,method:d.method}));
+ await load();
+}
+async function rm(c,id){chk(await sb.from('faces').delete().eq('member_id',id));await load()}
+window.addEventListener('unhandledrejection',e=>{$('st').textContent='ผิดพลาด: '+((e.reason&&e.reason.message)||e.reason)});
+load().then(()=>{$('st').textContent='เชื่อมต่อ Supabase แล้ว (members · faces · access_logs)'}).catch(e=>{$('st').textContent='เชื่อมต่อ Supabase ไม่สำเร็จ: '+e.message});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));$('u').classList.toggle('hide',b.dataset.t!=='u');$('l').classList.toggle('hide',b.dataset.t!=='l')});
+const fmt=t=>new Date(t).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'});
+function nextType(mid){const l=S.logs.filter(x=>x.memberId===mid).sort((a,b)=>b.ts-a.ts)[0];return l&&l.type==='เข้า'?'ออก':'เข้า'}
+async function logIn(m,method){const type=nextType(m.id),ts=Date.now();
+ await put('logs',ts+'-'+m.id,{id:ts+'-'+m.id,memberId:m.id,name:m.name,type,method,ts});return type}
+$('bcard').onclick=async()=>{const m=S.members[$('cid').value.trim()];
+ if(!m)return say('m1','ไม่พบสมาชิกรหัสนี้',0);
+ const t=await logIn(m,'บัตร');say('m1',`${m.name} — บันทึกการ${t}ห้องสมุดแล้ว`,1);$('cid').value=''};
+function vec(file){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');x.drawImage(im,0,0,16,16);const d=x.getImageData(0,0,16,16).data;let v=[];for(let i=0;i<d.length;i+=4)v.push(.3*d[i]+.59*d[i+1]+.11*d[i+2]);const m=v.reduce((a,b)=>a+b)/v.length;v=v.map(a=>a-m);const n=Math.hypot(...v)||1;res(v.map(a=>+(a/n).toFixed(4)))};im.onerror=rej;im.src=URL.createObjectURL(file)})}
+$('f2').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+ try{const v=await vec(f);let best=null,bs=-1;Object.values(S.faces).forEach(r=>{const s=r.vec.reduce((a,b,i)=>a+b*v[i],0);if(s>bs){bs=s;best=r}});
+  const m=best&&S.members[best.id];
+  if(!m||bs<0.85)say('m2','ไม่พบใบหน้าที่ตรงกัน (ความเหมือนสูงสุด '+(bs>-1?bs.toFixed(2):'-')+')',0);
+  else{const t=await logIn(m,'ใบหน้า');say('m2',`ยืนยันตัวตน: ${m.name} — บันทึกการ${t}แล้ว (ความเหมือน ${bs.toFixed(2)})`,1)}
+ }catch(x){say('m2','อ่านรูปไม่สำเร็จ',0)}e.target.value=''};
+$('breg').onclick=async()=>{const id=$('rid').value.trim(),f=$('f3').files[0];
+ if(!S.members[id])return say('m3','ไม่พบรหัสสมาชิก — ติดต่อบรรณารักษ์เพื่อเพิ่มสมาชิกก่อน',0);
+ if(!f)return say('m3','กรุณาเลือกภาพใบหน้า',0);
+ if(!$('cons').checked)return say('m3','กรุณายินยอมการเก็บข้อมูลใบหน้า',0);
+ try{await put('faces',id,{id,vec:await vec(f),ts:Date.now()});say('m3','ลงทะเบียนใบหน้าสำเร็จ',1);$('f3').value='';$('cons').checked=false}catch(x){say('m3','บันทึกไม่สำเร็จ',0)}};
+$('badd').onclick=async()=>{const id=$('nid').value.trim(),name=$('nname').value.trim();if(!id||!name)return;await put('members',id,{id,name});$('nid').value=$('nname').value=''};
+['fq','fd'].forEach(i=>$(i).oninput=render);
+function filt(){const q=$('fq').value.trim().toLowerCase(),d=$('fd').value;
+ return S.logs.filter(l=>(!q||(l.name+l.memberId).toLowerCase().includes(q))&&(!d||new Date(l.ts).toLocaleDateString('sv')===d)).sort((a,b)=>b.ts-a.ts)}
+function render(){
+ $('tl').innerHTML=filt().slice(0,200).map(l=>`<tr><td>${fmt(l.ts)}</td><td>${esc(l.memberId)}</td><td>${esc(l.name)}</td><td>${esc(l.type)}</td><td>${esc(l.method)}</td></tr>`).join('')||'<tr><td colspan=5 class="mu">ยังไม่มีบันทึก</td></tr>';
+ $('tm').innerHTML=Object.values(S.members).map(m=>`<tr><td>${esc(m.id)}</td><td>${esc(m.name)}</td><td>${S.faces[m.id]?'ลงทะเบียนแล้ว':'—'}</td><td>${S.faces[m.id]?`<button class="del" data-f="${esc(m.id)}">ลบข้อมูลใบหน้า</button>`:''}</td></tr>`).join('')||'<tr><td colspan=4 class="mu">ยังไม่มีสมาชิก</td></tr>';
+ document.querySelectorAll('[data-f]').forEach(b=>b.onclick=async()=>{await rm('faces',b.dataset.f)});
+}
+$('bx').onclick=async()=>{const rows=[['เวลา','รหัส','ชื่อ','ประเภท','วิธี'],...filt().map(l=>[fmt(l.ts),l.memberId,l.name,l.type,l.method])];
+ const csv='\ufeff'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='logs.csv';a.click()
+};
+</script>
+</body>
+</html>
