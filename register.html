@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ลงทะเบียนใบหน้ · ระบบเข้า-ออกห้องสมุด</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<div class="top" id="top"></div>
+<main>
+<div class="hero"><h2>ลงทะเบียนใบหน้า</h2><div class="mu">ลงทะเบียนครั้งเดียว แล้วใช้ใบหน้าเข้า-ออกได้โดยไม่ต้องใช้บัตร</div></div>
+<div style="max-width:560px;margin:0 auto">
+ <div class="card">
+  <h2>ขั้นตอน</h2>
+  <ol class="steps"><li>กรอกรหัสสมาชิก (ต้องมีชื่อในระบบ หากยังไม่มีให้แจ้งบรรณารักษ์)</li><li>เปิดกล้องหรือเลือกรูปหน้าตรง แสงพอ ไม่สวมหมวกหรือแว่นดำ</li><li>ติ๊กยินยอม แล้วกดลงทะเบียน</li></ol>
+ </div>
+ <div class="card">
+  <label>รหัสสมาชิก</label><input id="rid" autocomplete="off">
+  <div id="who" class="mu" style="margin-top:6px"></div>
+  <label class="chk" style="margin-top:12px"><input type="checkbox" id="cons">ยินยอมให้เก็บข้อมูลใบหน้า (เก็บเป็นตัวเลขเวกเตอร์ ไม่เก็บรูปถ่าย) เพื่อใช้เข้า-ออกห้องสมุด</label>
+  <button class="pri" id="breg" style="margin-top:12px;width:100%">ลงทะเบียนใบหน้า</button>
+  <div id="m3" class="msg hide"></div>
+ </div>
+ <div id="cam"></div>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/dist/face-api.js"></script>
+<script src="shared.js"></script>
+<script>
+mountHeader('register.html');mountCamera($('cam'));
+$('rid').oninput=()=>{const m=S.members[$('rid').value.trim()];$('who').textContent=m?`สมาชิก: ${m.name}${S.faces[m.id]?' (ลงทะเบียนใบหน้าแล้ว)':''}`:''};
+$('breg').onclick=e=>run(e.target,'m3',async()=>{
+ const id=$('rid').value.trim();
+ if(!S.members[id])throw new Error('ไม่พบรหัสสมาชิก ติดต่อบรรณารักษ์เพื่อเพิ่มสมาชิกก่อน');
+ if(S.faces[id])throw new Error('สมาชิกนี้ลงทะเบียนใบหน้าแล้ว หากต้องการลงใหม่ให้บรรณารักษ์ลบข้อมูลเดิมก่อน');
+ if(!$('cons').checked)throw new Error('กรุณาติ๊กยินยอมการเก็บข้อมูลใบหน้า');
+ const embedding=await getDescriptor();
+ ok(await sb.from('faces').insert({member_id:id,embedding}));
+ await loadBase();$('cons').checked=false;$('rid').oninput();
+ say('m3',`ลงทะเบียนใบหน้าของ ${S.members[id].name} สำเร็จ ไปที่หน้าเข้า-ออกเพื่อใช้งานได้เลย`,1);
+});
+if(configured())connect();
+</script>
+</body>
+</html>

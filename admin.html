@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>บรรณารักษ์ · ระบบเข้า-ออกห้องสมุด</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<div class="top" id="top"></div>
+<main>
+
+ <div class="card" id="lgin" style="max-width:420px;margin:0 auto">
+  <h2>เข้าสู่ระบบบรรณารักษ์</h2>
+  <label>อีเมล</label><input id="lem" type="email" autocomplete="username">
+  <label>รหัสผ่าน</label><input id="lpw" type="password" autocomplete="current-password">
+  <button class="pri" id="blogin" style="margin-top:12px;width:100%">เข้าสู่ระบบ</button>
+  <div id="m0" class="msg hide"></div>
+ </div>
+
+ <div id="lin" class="hide">
+  <div class="row sp sub">
+   <span class="seg" id="subs"><button data-s="pLogs" class="on">บันทึกเข้า-ออก</button><button data-s="pMonth">สรุปรายเดือน</button><button data-s="pMem">สมาชิก</button></span>
+   <span class="row"><span class="mu" id="who"></span><button id="bref">รีเฟรช</button><button id="bout">ออกจากระบบ</button></span>
+  </div>
+
+  <!-- บันทึกเข้า-ออก -->
+  <div id="pLogs">
+   <div class="stats">
+    <div class="stat"><b id="s1">0</b><span>อยู่ในห้องสมุดตอนนี้</span></div>
+    <div class="stat"><b id="s2">0</b><span>เข้าวันนี้ (ครั้ง)</span></div>
+    <div class="stat"><b id="s3">0</b><span>สมาชิกทั้งหมด</span></div>
+   </div>
+   <div class="card">
+    <h2>4) บันทึกการเข้า-ออก</h2>
+    <div class="row"><input id="fq" placeholder="ค้นหาชื่อ / รหัส"><input id="fd" type="date" style="max-width:170px"><button id="bx">ส่งออก CSV</button></div>
+    <div class="tbl"><table><thead><tr><th>เวลา</th><th>รหัส</th><th>ชื่อ</th><th>ประเภท</th><th>วิธี</th></tr></thead><tbody id="tl"></tbody></table></div>
+    <div class="mu" style="margin-top:8px">แสดงล่าสุดไม่เกิน 300 รายการ</div>
+   </div>
+  </div>
+
+  <!-- สรุปรายเดือน -->
+  <div id="pMonth" class="hide">
+   <div class="card">
+    <div class="row sp">
+     <h2 style="margin:0">สรุปรายเดือนของผู้ใช้</h2>
+     <span class="row">
+      <button id="mprev">‹</button><input id="mon" type="month" style="width:170px"><button id="mnext">›</button>
+      <button id="mx">ส่งออก CSV</button>
+     </span>
+    </div>
+    <div class="row" style="margin-top:10px"><input id="mq" placeholder="ค้นหาชื่อ / รหัส"><label class="chk" style="margin:0"><input type="checkbox" id="mall">แสดงคนที่ไม่มาด้วย</label></div>
+   </div>
+   <div class="stats">
+    <div class="stat"><b id="k1">0</b><span>ผู้ใช้ที่มาใช้บริการ</span></div>
+    <div class="stat"><b id="k2">0</b><span>จำนวนครั้งที่เข้า</span></div>
+    <div class="stat"><b id="k3">0</b><span>เวลารวมในห้องสมุด</span></div>
+    <div class="stat"><b id="k4">-</b><span>วันที่คนมามากสุด</span></div>
+   </div>
+   <div class="card">
+    <h2>จำนวนการเข้าแต่ละวัน</h2>
+    <div class="chart" id="chart"></div>
+    <div class="axis"><span>1</span><span id="axm"></span><span id="axe"></span></div>
+   </div>
+   <div class="card">
+    <h2>สรุปรายบุคคล</h2>
+    <div id="m5" class="msg hide"></div>
+    <div class="tbl"><table><thead><tr>
+     <th>#</th><th>รหัส</th><th>ชื่อ</th><th class="n">วันที่มา</th><th class="n">ครั้งที่เข้า</th><th class="n">เวลารวม</th><th class="n">เฉลี่ย/ครั้ง</th><th>บัตร / ใบหน้า</th><th>มาล่าสุด</th><th>สัดส่วน</th>
+    </tr></thead><tbody id="tmon"></tbody></table></div>
+    <div class="mu" style="margin-top:8px">เวลารวมคำนวณจากคู่ เข้า→ออก ครั้งที่ไม่มีบันทึกออกจะนับจำนวนครั้ง แต่ไม่นับเวลา</div>
+   </div>
+  </div>
+
+  <!-- สมาชิก -->
+  <div id="pMem" class="hide">
+   <div class="card">
+    <h2>สมาชิก และ 5) ลบข้อมูลใบหน้า</h2>
+    <div class="row"><input id="nid" placeholder="รหัสสมาชิก"><input id="nname" placeholder="ชื่อ-สกุล"><button class="pri" id="badd">เพิ่มสมาชิก</button></div>
+    <div id="m4" class="msg hide"></div>
+    <div class="tbl"><table><thead><tr><th>รหัส</th><th>ชื่อ</th><th>ใบหน้า</th><th></th></tr></thead><tbody id="tm"></tbody></table></div>
+   </div>
+  </div>
+ </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="shared.js"></script>
+<script>
+mountHeader('admin.html');
+const mapLog=r=>({id:r.log_id,memberId:r.member_id,name:(S.members[r.member_id]||{}).name||'',type:r.type,method:r.method,ts:new Date(r.logged_at).getTime()});
+async function load(){
+ await loadBase();S.logs=[];
+ if(S.session)S.logs=ok(await sb.from('access_logs').select('*').order('logged_at',{ascending:false}).limit(1000)).map(mapLog);
+ render();
+ if(S.session&&!$('pMonth').classList.contains('hide'))await loadMonth();
+}
+
+$('blogin').onclick=e=>run(e.target,'m0',async()=>{
+ const r=await sb.auth.signInWithPassword({email:$('lem').value.trim(),password:$('lpw').value});
+ if(r.error)throw new Error('อีเมลหรือรหัสผ่านไม่ถูกต้อง');
+ $('lpw').value='';
+});
+$('lpw').onkeydown=e=>{if(e.key==='Enter')$('blogin').click()};
+$('bout').onclick=()=>sb.auth.signOut();
+$('bref').onclick=e=>run(e.target,'m4',load);
+
+$('badd').onclick=e=>run(e.target,'m4',async()=>{
+ const id=$('nid').value.trim(),name=$('nname').value.trim();
+ if(!id||!name)throw new Error('กรอกรหัสและชื่อให้ครบ');
+ ok(await sb.from('members').upsert({member_id:id,name}));
+ $('nid').value=$('nname').value='';await load();say('m4','บันทึกสมาชิกแล้ว',1);
+});
+$('tm').onclick=async e=>{
+ const id=e.target.dataset.f;if(!id)return;
+ if(!confirm('ลบข้อมูลใบหน้าของ '+S.members[id].name+' ?'))return;
+ try{ok(await sb.from('faces').delete().eq('member_id',id));await load();say('m4','ลบข้อมูลใบหน้าแล้ว',1)}catch(x){say('m4',x.message,0)}
+};
+['fq','fd'].forEach(i=>$(i).oninput=render);
+
+function filtered(){
+ const q=$('fq').value.trim().toLowerCase(),d=$('fd').value;
+ return S.logs.filter(l=>(!q||(l.name+l.memberId).toLowerCase().includes(q))&&(!d||dkey(l.ts)===d));
+}
+$('bx').onclick=()=>download('access_logs.csv',[['เวลา','รหัส','ชื่อ','ประเภท','วิธี'],...filtered().map(l=>[fmt(l.ts),l.memberId,l.name,l.type,l.method])]);
+
+/* ========= สรุปรายเดือน ========= */
+const thisMonth=()=>dkey(Date.now()).slice(0,7);
+$('mon').value=thisMonth();
+function shiftMonth(n){const [y,m]=($('mon').value||thisMonth()).split('-').map(Number);const d=new Date(y,m-1+n,1);$('mon').value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;loadMonth()}
+$('mprev').onclick=()=>shiftMonth(-1);$('mnext').onclick=()=>shiftMonth(1);
+$('mon').onchange=loadMonth;$('mq').oninput=renderMonth;$('mall').onchange=renderMonth;
+
+async function loadMonth(){
+ if(!S.session)return;
+ try{
+  const [y,m]=($('mon').value||thisMonth()).split('-').map(Number);
+  const from=new Date(y,m-1,1).toISOString(),to=new Date(y,m,1).toISOString();
+  S.mlogs=ok(await sb.from('access_logs').select('*').gte('logged_at',from).lt('logged_at',to).order('logged_at',{ascending:true}).limit(10000)).map(mapLog);
+  $('m5').className='msg hide';renderMonth();
+ }catch(e){say('m5','โหลดข้อมูลรายเดือนไม่สำเร็จ: '+(e.message||e),0)}
+}
+function summarize(){
+ const by={};S.mlogs.forEach(l=>(by[l.memberId]=by[l.memberId]||[]).push(l));
+ const out=[];
+ for(const [id,arr] of Object.entries(by)){
+  arr.sort((a,b)=>a.ts-b.ts);
+  let open=null,ms=0,paired=0,visits=0,card=0,face=0,last=0;const days=new Set();
+  arr.forEach(l=>{
+   if(l.type==='เข้า'){visits++;days.add(dkey(l.ts));l.method==='บัตร'?card++:face++;open=l.ts}
+   else if(open!==null){ms+=l.ts-open;paired++;open=null}
+   last=l.ts;
+  });
+  out.push({id,name:(S.members[id]||{}).name||'',visits,days:days.size,ms,paired,card,face,last});
+ }
+ return out;
+}
+function renderMonth(){
+ const [y,m]=($('mon').value||thisMonth()).split('-').map(Number);
+ const nd=new Date(y,m,0).getDate();
+ let rows=summarize();
+ // สถิติรวม + กราฟรายวัน
+ const perDay=Array(nd).fill(0);
+ S.mlogs.forEach(l=>{if(l.type==='เข้า')perDay[new Date(l.ts).getDate()-1]++});
+ const max=Math.max(...perDay,1),top=perDay.indexOf(Math.max(...perDay));
+ $('k1').textContent=rows.length;
+ $('k2').textContent=rows.reduce((a,r)=>a+r.visits,0);
+ $('k3').textContent=dur(rows.reduce((a,r)=>a+r.ms,0));
+ $('k4').textContent=Math.max(...perDay)?`${top+1} (${perDay[top]} ครั้ง)`:'-';
+ $('chart').innerHTML=perDay.map((n,i)=>`<i class="${n?'':'z'}" style="height:${Math.max(n/max*100,2)}%" title="วันที่ ${i+1}: ${n} ครั้ง"></i>`).join('');
+ $('axm').textContent=Math.ceil(nd/2);$('axe').textContent=nd;
+ // ตารางรายบุคคล
+ if($('mall').checked){const have=new Set(rows.map(r=>r.id));Object.values(S.members).forEach(mm=>{if(!have.has(mm.id))rows.push({id:mm.id,name:mm.name,visits:0,days:0,ms:0,paired:0,card:0,face:0,last:0})})}
+ const q=$('mq').value.trim().toLowerCase();
+ rows=rows.filter(r=>!q||(r.name+r.id).toLowerCase().includes(q)).sort((a,b)=>b.visits-a.visits||b.ms-a.ms||a.id.localeCompare(b.id));
+ const mv=Math.max(...rows.map(r=>r.visits),1);
+ $('tmon').innerHTML=rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.id)}</td><td>${esc(r.name)}</td><td class="n">${r.days}</td><td class="n">${r.visits}</td><td class="n">${dur(r.ms)}</td><td class="n">${r.paired?dur(r.ms/r.paired):'-'}</td><td>${r.card} / ${r.face}</td><td>${r.last?fmt(r.last):'-'}</td><td><div class="bar"><u style="width:${r.visits/mv*100}%"></u></div></td></tr>`).join('')||'<tr><td colspan="10" class="mu">ไม่มีข้อมูลในเดือนนี้</td></tr>';
+ renderMonth.rows=rows;
+}
+$('mx').onclick=()=>download(`summary_${$('mon').value}.csv`,[['รหัส','ชื่อ','วันที่มา','ครั้งที่เข้า','เวลารวม (นาที)','เฉลี่ยต่อครั้ง (นาที)','เข้าด้วยบัตร','เข้าด้วยใบหน้า','มาล่าสุด'],
+ ...(renderMonth.rows||[]).map(r=>[r.id,r.name,r.days,r.visits,Math.round(r.ms/60000),r.paired?Math.round(r.ms/r.paired/60000):0,r.card,r.face,r.last?fmt(r.last):''])]);
+
+/* ========= แสดงผล ========= */
+function render(){
+ const last={};S.logs.slice().reverse().forEach(l=>last[l.memberId]=l.type);
+ const today=dkey(Date.now());
+ $('s1').textContent=Object.values(last).filter(t=>t==='เข้า').length;
+ $('s2').textContent=S.logs.filter(l=>l.type==='เข้า'&&dkey(l.ts)===today).length;
+ $('s3').textContent=Object.keys(S.members).length;
+ $('tl').innerHTML=filtered().slice(0,300).map(l=>`<tr><td>${fmt(l.ts)}</td><td>${esc(l.memberId)}</td><td>${esc(l.name)}</td><td>${esc(l.type)}</td><td>${esc(l.method)}</td></tr>`).join('')||'<tr><td colspan="5" class="mu">ยังไม่มีบันทึก</td></tr>';
+ $('tm').innerHTML=Object.values(S.members).map(m=>`<tr><td>${esc(m.id)}</td><td>${esc(m.name)}</td><td>${S.faces[m.id]?'ลงทะเบียนแล้ว':'—'}</td><td>${S.faces[m.id]?`<button class="del" data-f="${esc(m.id)}">ลบข้อมูลใบหน้า</button>`:''}</td></tr>`).join('')||'<tr><td colspan="4" class="mu">ยังไม่มีสมาชิก</td></tr>';
+}
+function applyAuth(){
+ const on=!!S.session;
+ $('lgin').classList.toggle('hide',on);$('lin').classList.toggle('hide',!on);
+ $('who').textContent=on?S.session.user.email:'';
+}
+seg('subs',b=>{['pLogs','pMonth','pMem'].forEach(id=>$(id).classList.toggle('hide',id!==b.dataset.s));if(b.dataset.s==='pMonth')loadMonth()});
+
+if(configured()){
+ sb.auth.onAuthStateChange((_ev,ses)=>{S.session=ses;applyAuth();setTimeout(()=>load().then(()=>pill('เชื่อมต่อ Supabase แล้ว','ok')).catch(e=>pill('เชื่อมต่อไม่สำเร็จ: '+e.message,'bad')),0)});
+}
+</script>
+</body>
+</html>

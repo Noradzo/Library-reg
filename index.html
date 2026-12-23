@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>เข้า-ออกห้องสมุด · ระบบเข้า-ออกห้องสมุด</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<div class="top" id="top"></div>
+<main>
+<div class="hero"><h2>เข้า-ออกห้องสมุด</h2><div class="mu">สแกนบัตรหรือใบหน้าเพื่อบันทึกเวลาเข้าและออก</div></div>
+<div class="grid">
+ <div class="card">
+  <h2>สแกนบัตรสมาชิก</h2>
+  <label>รหัสสมาชิก (ยิงบาร์โค้ดหรือพิมพ์ แล้วกด Enter)</label>
+  <div class="row"><input id="cid" autocomplete="off" autofocus><button class="pri" id="bcard">สแกนบัตร</button></div>
+  <div id="m1" class="msg hide"></div>
+ </div>
+ <div class="card">
+  <h2>สแกนใบหน้า</h2>
+  <p class="mu" style="margin-top:0">เปิดกล้องหรือเลือกรูปด้านล่าง แล้วกดสแกน</p>
+  <button class="pri" id="bface">สแกนใบหน้า</button>
+  <div id="m2" class="msg hide"></div>
+  <p class="mu" style="margin-bottom:0">ยังไม่เคยลงทะเบียนใบหน้า? <a href="register.html">ไปหน้าลงทะเบียน</a></p>
+ </div>
+</div>
+<div id="cam" style="margin-top:14px"></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/dist/face-api.js"></script>
+<script src="shared.js"></script>
+<script>
+mountHeader('index.html');mountCamera($('cam'));
+$('bcard').onclick=e=>run(e.target,'m1',async()=>{
+ const m=S.members[$('cid').value.trim()];
+ if(!m)throw new Error('ไม่พบสมาชิกรหัสนี้');
+ const t=await recordAccess(m,'บัตร');
+ say('m1',`${m.name} — บันทึกการ${t}ห้องสมุดแล้ว`,1);$('cid').value='';$('cid').focus();
+});
+$('cid').onkeydown=e=>{if(e.key==='Enter')$('bcard').click()};
+$('bface').onclick=e=>run(e.target,'m2',async()=>{
+ const d=await getDescriptor();
+ let best=null,bd=Infinity;
+ for(const [id,vec] of Object.entries(S.faces)){const dist=faceapi.euclideanDistance(d,vec);if(dist<bd){bd=dist;best=id}}
+ const m=best&&S.members[best];
+ if(!m||bd>MATCH_THRESHOLD)throw new Error('ไม่พบใบหน้านี้ในระบบ กรุณาลงทะเบียนใบหน้าก่อน หรือใช้บัตร');
+ const t=await recordAccess(m,'ใบหน้า');
+ say('m2',`ยืนยันตัวตน: ${m.name} — บันทึกการ${t}แล้ว`,1);
+});
+if(configured())connect();
+</script>
+</body>
+</html>
